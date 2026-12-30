@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SIR VANDO — Admin</title>
+<meta name="theme-color" content="#101010">
+<style>
+:root{--bg:#0b0b0b;--panel:#151515;--panel2:#1d1d1d;--line:#303030;--text:#f5f5f5;--muted:#a0a0a0;--accent:#d9ff57;--danger:#ff7777}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,Arial,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:0;border-radius:10px;padding:11px 15px;background:var(--accent);color:#111;font-weight:750}
+button.secondary{background:#292929;color:#fff;border:1px solid var(--line)}button.danger{background:#492222;color:#ffdede}
+input,textarea,select{width:100%;background:#101010;border:1px solid var(--line);border-radius:9px;color:white;padding:11px;outline:none}
+input:focus,textarea:focus,select:focus{border-color:var(--accent)}label{display:block;color:var(--muted);font-size:13px;margin:10px 0 5px}
+header{height:68px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 22px;position:sticky;top:0;background:#0b0b0bee;backdrop-filter:blur(12px);z-index:2}
+.brand{font-weight:900;letter-spacing:3px}.brand small{display:block;font-size:9px;letter-spacing:2px;color:var(--muted)}
+.wrap{max-width:1200px;margin:auto;padding:24px}.login{max-width:410px;margin:10vh auto;background:var(--panel);border:1px solid var(--line);padding:28px;border-radius:18px}
+h1{font-size:27px;margin:0 0 5px}h2{font-size:19px;margin:0 0 15px}.muted{color:var(--muted)}.tiny{font-size:12px;color:var(--muted)}
+.hidden{display:none!important}.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0}.tabs button{background:#202020;color:#ddd;border:1px solid var(--line)}.tabs button.active{background:var(--accent);color:#111;border-color:var(--accent)}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:18px 0}.stat,.box{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:17px}.stat b{display:block;font-size:25px;margin-top:5px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:13px}.product{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden}.product img{width:100%;height:190px;object-fit:cover;background:#222}.product .info{padding:13px}.product h3{margin:0 0 5px}.actions{display:flex;gap:7px;margin-top:12px}.actions button{flex:1;padding:9px}
+.row{display:flex;gap:10px;align-items:center;justify-content:space-between}.toolbar{display:flex;gap:9px;align-items:center;flex-wrap:wrap;margin:14px 0}.toolbar input{max-width:300px}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--muted);font-size:12px}
+.tablewrap{overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:13px}
+.modal{position:fixed;inset:0;background:#000b;display:grid;place-items:center;padding:16px;z-index:5}.modalbox{width:min(560px,100%);max-height:90vh;overflow:auto;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.full{grid-column:1/-1}.notice{padding:11px 13px;border-radius:10px;background:#202020;color:#ddd;margin:12px 0}.notice.warn{border:1px solid #66552a}.empty{padding:40px;text-align:center;color:var(--muted)}
+@media(max-width:650px){.wrap{padding:15px}.stats{grid-template-columns:1fr 1fr}.formgrid{grid-template-columns:1fr}.full{grid-column:auto}header{padding:0 14px}.brand{letter-spacing:2px}}
+</style>
+</head>
+<body>
+<header><div class="brand">SIR VANDO <small>PRIVATE ADMIN</small></div><div class="row"><span id="who" class="tiny"></span><button id="logout" class="secondary hidden">Log out</button></div></header>
+
+<section id="login" class="login">
+  <div class="brand">SIR VANDO</div><p class="muted">Private management panel</p>
+  <h1>Welcome back.</h1><p class="muted">Sign in with the shared admin account.</p>
+  <label>Admin email</label><input id="email" type="email" autocomplete="username" placeholder="admin email">
+  <label>Password</label><input id="password" type="password" autocomplete="current-password" placeholder="Admin password">
+  <button id="signin" style="width:100%;margin-top:17px">Enter dashboard</button>
+  <p id="loginmsg" class="tiny" aria-live="polite"></p>
+  <div class="notice warn tiny">Private access only. Do not share the admin password outside your trusted team.</div>
+</section>
+
+<main id="app" class="wrap hidden">
+  <div class="row"><div><h1>Dashboard</h1><div class="muted">Store operations at a glance.</div></div><a href="https://sir-vando.github.io/SIRVANDO/" target="_blank" rel="noopener" style="color:var(--accent)">View storefront ↗</a></div>
+  <div class="stats">
+    <div class="stat"><span class="muted">Products</span><b id="statProducts">—</b></div>
+    <div class="stat"><span class="muted">In stock</span><b id="statStock">—</b></div>
+    <div class="stat"><span class="muted">Orders</span><b id="statOrders">—</b></div>
+    <div class="stat"><span class="muted">New drop</span><b id="statDrop">—</b></div>
+  </div>
+  <nav class="tabs">
+    <button class="active" data-tab="products">Products</button><button data-tab="orders">Orders</button><button data-tab="drops">New drops</button>
+  </nav>
+  <section id="productsTab">
+    <div class="row"><h2>Products & stock</h2><button id="addProduct">+ Add product</button></div>
+    <div class="toolbar"><input id="search" placeholder="Search products…"><span class="tiny">Changes are saved to the shared database.</span></div>
+    <div id="products" class="grid"><div class="empty">Loading products…</div></div>
+  </section>
+  <section id="ordersTab" class="hidden"><h2>Orders</h2><div class="toolbar"><select id="orderFilter" style="max-width:210px"><option value="">All statuses</option><option>New</option><option>Processing</option><option>Shipped</option><option>Completed</option><option>Cancelled</option></select></div><div id="orders" class="tablewrap"></div></section>
+  <section id="dropsTab" class="hidden"><h2>New drop</h2><p class="muted">Choose which products are featured in the storefront's new drop section.</p><div id="drops" class="grid"></div></section>
+  <p id="appmsg" class="tiny" aria-live="polite"></p>
+</main>
+
+<div id="modal" class="modal hidden"><div class="modalbox">
+  <div class="row"><h2 id="modalTitle">Add product</h2><button class="secondary" id="closeModal">✕</button></div>
+  <form id="productForm">
+    <input type="hidden" id="pid">
+    <div class="formgrid">
+      <div class="full"><label>Product name</label><input id="pname" required maxlength="100"></div>
+      <div><label>Price</label><input id="price" type="number" min="0" step="0.01" required></div>
+      <div><label>Stock quantity</label><input id="stock" type="number" min="0" step="1" required></div>
+      <div class="full"><label>Image</label><input id="image" type="file" accept="image/*"><div class="tiny">Upload a product photo (JPG, PNG or WebP).</div></div>
+      <div class="full"><label>Image URL (optional)</label><input id="imageUrl" type="url" placeholder="https://…"></div>
+      <div class="full"><label>Description</label><textarea id="description" rows="3"></textarea></div>
+      <div class="full"><label><input id="isDrop" type="checkbox" style="width:auto"> Feature in NEW DROP</label></div>
+    </div>
+    <div class="toolbar"><button type="submit">Save product</button><button type="button" class="secondary" id="cancelModal">Cancel</button></div>
+  </form>
+</div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+/* Paste your Supabase project URL and anon/public key below. Never put a service-role key here. */
+const SUPABASE_URL = "https://vtjyuufcexockdsiomwd.supabase.co/rest/v1/";
+const SUPABASE_ANON_KEY = "sb_publishable_CNFLdbGapET-NFbHDoG40g_AsyCNZDd";
+const STORE_BUCKET = "product-images";
+const configured = SUPABASE_URL.startsWith("https://") && !SUPABASE_URL.includes("YOUR_") && SUPABASE_ANON_KEY.length > 30;
+let db = null, currentProducts = [], currentOrders = [];
+const $ = id => document.getElementById(id);
+const money = n => new Intl.NumberFormat("en-EG",{style:"currency",currency:"EGP",maximumFractionDigits:2}).format(Number(n||0));
+function say(id,msg){$(id).textContent=msg}
+function esc(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function requireConfig(){if(!configured){say("loginmsg","Setup required: add your Supabase URL and anon key in admin.html, then run supabase-setup.sql.");return false}return true}
+$("signin").onclick=async()=>{if(!requireConfig())return; const email=$("email").value.trim(),password=$("password").value;if(!email||!password){say("loginmsg","Enter the admin email and password.");return} $("signin").disabled=true;say("loginmsg","Signing in…");try{db=supabase.createClient("https://vtjyuufcexockdsiomwd.supabase.co","sb_publishable_CNFLdbGapET-NFbHDoG40g_AsyCNZDd");const {error}=await db.auth.signInWithPassword({email,password});if(error)throw error;await showApp()}catch(e){say("loginmsg",e.message||"Sign-in failed.")}finally{$("signin").disabled=false}};
+$("logout").onclick=async()=>{await db.auth.signOut();$("app").classList.add("hidden");$("login").classList.remove("hidden");$("logout").classList.add("hidden");$("who").textContent=""};
+async function showApp(){const {data:{user}}=await db.auth.getUser();if(!user)throw Error("Please sign in again.");$("login").classList.add("hidden");$("app").classList.remove("hidden");$("logout").classList.remove("hidden");$("who").textContent=user.email;await refresh()}
+async function refresh(){try{const [p,o]=await Promise.all([db.from("products").select("*").order("created_at",{ascending:false}),db.from("orders").select("*").order("created_at",{ascending:false})]);if(p.error)throw p.error;if(o.error)throw o.error;currentProducts=p.data||[];currentOrders=o.data||[];renderProducts();renderOrders();renderDrops();$("statProducts").textContent=currentProducts.length;$("statStock").textContent=currentProducts.reduce((a,p)=>a+Number(p.stock||0),0);$("statOrders").textContent=currentOrders.length;$("statDrop").textContent=currentProducts.filter(p=>p.is_new_drop).length;say("appmsg","Synced just now.")}catch(e){say("appmsg","Could not load data: "+e.message)}}
+function productCard(p){return `<article class="product"><img src="${esc(p.image_url||"")}" alt="" onerror="this.style.visibility='hidden'"><div class="info"><h3>${esc(p.name)}</h3><div>${money(p.price)} · ${Number(p.stock||0)} in stock</div><div class="tiny">${p.is_new_drop?"★ NEW DROP":"Regular product"}</div><div class="actions"><button class="secondary" data-edit="${p.id}">Edit</button><button class="danger" data-delete="${p.id}">Delete</button></div></div></article>`}
+function renderProducts(){let q=$("search").value.toLowerCase();let list=currentProducts.filter(p=>p.name.toLowerCase().includes(q));$("products").innerHTML=list.length?list.map(productCard).join(""):'<div class="empty">No products yet. Add your first product.</div>'}
+function renderDrops(){let list=currentProducts.filter(p=>p.is_new_drop);$("drops").innerHTML=list.length?list.map(productCard).join(""):'<div class="empty">No products featured in the new drop yet. Edit a product and enable NEW DROP.</div>'}
+function renderOrders(){let f=$("orderFilter").value, list=currentOrders.filter(o=>!f||o.status===f);$("orders").innerHTML=list.length?`<table><thead><tr><th>Order</th><th>Customer</th><th>Details</th><th>Total</th><th>Status</th><th>Update</th></tr></thead><tbody>${list.map(o=>`<tr><td>#${esc(o.id).slice(0,8)}</td><td>${esc(o.customer_name)}<br><span class="tiny">${esc(o.phone||"")}</span></td><td>${esc(o.details||"")}</td><td>${money(o.total)}</td><td>${esc(o.status)}</td><td><select data-order="${o.id}">${["New","Processing","Shipped","Completed","Cancelled"].map(s=>`<option ${o.status===s?"selected":""}>${s}</option>`).join("")}</select></td></tr>`).join("")}</tbody></table>`:'<div class="empty">No orders have been submitted.</div>'}
+$("search").oninput=renderProducts;$("orderFilter").onchange=renderOrders;
+document.querySelectorAll("[data-tab]").forEach(b=>b.onclick=()=>{document.querySelectorAll("[data-tab]").forEach(x=>x.classList.toggle("active",x===b));["products","orders","drops"].forEach(t=>$(t+"Tab").classList.toggle("hidden",t!==b.dataset.tab))});
+$("products").onclick=$("drops").onclick=async e=>{let edit=e.target.closest("[data-edit]"),del=e.target.closest("[data-delete]");if(edit){let p=currentProducts.find(x=>x.id===edit.dataset.edit);openForm(p)}if(del){let p=currentProducts.find(x=>x.id===del.dataset.delete);if(confirm(`Delete ${p.name}?`)){const {error}=await db.from("products").delete().eq("id",p.id);if(error)alert(error.message);else refresh()}}};
+$("orders").onchange=async e=>{let id=e.target.dataset.order;if(!id)return;let {error}=await db.from("orders").update({status:e.target.value}).eq("id",id);if(error)alert(error.message);else refresh()};
+function openForm(p=null){$("productForm").reset();$("pid").value=p?.id||"";$("pname").value=p?.name||"";$("price").value=p?.price??"";$("stock").value=p?.stock??0;$("description").value=p?.description||"";$("imageUrl").value=p?.image_url||"";$("isDrop").checked=!!p?.is_new_drop;$("modalTitle").textContent=p?"Edit product":"Add product";$("modal").classList.remove("hidden")}
+$("addProduct").onclick=()=>openForm();$("closeModal").onclick=$("cancelModal").onclick=()=>$("modal").classList.add("hidden");
+$("productForm").onsubmit=async e=>{e.preventDefault();let id=$("pid").value,imageUrl=$("imageUrl").value.trim();try{let file=$("image").files[0];if(file){if(file.size>6*1024*1024)throw Error("Image must be smaller than 6 MB.");let ext=(file.name.split(".").pop()||"jpg").toLowerCase().replace(/[^a-z0-9]/g,"");let path=`${crypto.randomUUID()}.${ext}`;let up=await db.storage.from(STORE_BUCKET).upload(path,file,{upsert:false,contentType:file.type});if(up.error)throw up.error;imageUrl=db.storage.from(STORE_BUCKET).getPublicUrl(path).data.publicUrl}
+let row={name:$("pname").value.trim(),price:Number($("price").value),stock:Number($("stock").value),description:$("description").value.trim(),image_url:imageUrl,is_new_drop:$("isDrop").checked};let result=id?await db.from("products").update(row).eq("id",id):await db.from("products").insert(row);if(result.error)throw result.error;$("modal").classList.add("hidden");await refresh()}catch(err){alert(err.message||"Could not save product.")}};
+if(configured){try{db=supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);db.auth.getSession().then(({data})=>{if(data.session)showApp()})}catch(e){}}
+</script>
+</body></html>
